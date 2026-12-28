@@ -1840,12 +1840,6 @@ const AdminDashboard = () => {
                         <th className="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Category</th>
                         <th className="text-center px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Visits</th>
                         <th className="text-center px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Featured</th>
-                        <th
-                          className="text-center px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider"
-                          title="Rank on the home page for featured destinations. Reorder using the sequence widget above."
-                        >
-                          Home #
-                        </th>
                         <th className="text-center px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Active</th>
                         <th className="text-center px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
@@ -1853,13 +1847,13 @@ const AdminDashboard = () => {
                     <tbody className="divide-y divide-gray-50">
                       {loading ? (
                         <tr>
-                          <td colSpan={7} className="px-6 py-12 text-center">
+                          <td colSpan={6} className="px-6 py-12 text-center">
                             <FaSpinner className="animate-spin mx-auto text-orange-500 text-2xl" />
                           </td>
                         </tr>
                       ) : destinations.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="px-6 py-16 text-center text-gray-400">
+                          <td colSpan={6} className="px-6 py-16 text-center text-gray-400">
                             <div className="flex flex-col items-center gap-2">
                               <FaMapMarkedAlt size={32} className="opacity-30" />
                               <p className="text-sm">No destinations yet — click "Add Destination" to create one</p>
@@ -1899,15 +1893,6 @@ const AdminDashboard = () => {
                                 title={row.isFeaturedOnHome ? "Remove from featured" : "Feature on home"}>
                                 {row.isFeaturedOnHome ? <FaCheckCircle size={14} /> : <FaTimesCircle size={14} />}
                               </button>
-                            </td>
-                            <td className="px-6 py-4 text-center text-sm text-gray-600">
-                              {row.isFeaturedOnHome ? (
-                                <span className="inline-flex min-w-[2rem] justify-center rounded-lg bg-amber-50 px-2 py-1 font-semibold text-amber-800">
-                                  {(row.featuredOrder ?? 0) + 1}
-                                </span>
-                              ) : (
-                                <span className="text-gray-300">—</span>
-                              )}
                             </td>
                             <td className="px-6 py-4 text-center">
                               <button onClick={() => patchDestination(row._id, { isActive: !row.isActive })}
@@ -1985,7 +1970,7 @@ const AdminDashboard = () => {
                     <tbody className="divide-y divide-gray-50">
                       {orders.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="px-6 py-16 text-center text-gray-400">
+                          <td colSpan={6} className="px-6 py-16 text-center text-gray-400">
                             <div className="flex flex-col items-center gap-2">
                               <FaShoppingBag size={32} className="opacity-30" />
                               <p className="text-sm">No orders found</p>
