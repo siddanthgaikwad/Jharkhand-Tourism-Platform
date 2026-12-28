@@ -837,7 +837,7 @@ const AdminDashboard = () => {
                 </h2>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                  {loading ? "Loading data..." : `Last updated: ${new Date().toLocaleTimeString()}`}
+                  {loading ? "Loading data..." : `Last updated: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true })} IST`}
                 </p>
               </div>
             </div>
