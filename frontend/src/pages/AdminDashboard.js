@@ -809,7 +809,14 @@ const AdminDashboard = () => {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-gray-700/50">
+        <div className="p-4 border-t border-gray-700/50 space-y-2">
+          <button
+            onClick={() => navigate("/")}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-orange-500 text-white font-medium hover:bg-orange-600 transition-all"
+          >
+            <FaHome className="text-sm" />
+            {!sidebarCollapsed && <span className="text-sm">Back to Website</span>}
+          </button>
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700/50 transition-all"
