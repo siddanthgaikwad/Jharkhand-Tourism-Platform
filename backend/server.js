@@ -18,12 +18,8 @@ app.use("/uploads", express.static(uploadsDir));
 
 // Middleware
 app.use(helmet());
-app.use(
-	cors({
-		origin: process.env.FRONTEND_URL || "http://localhost:3000",
-		credentials: true,
-	}),
-);
+const allowedOrigins=[process.env.FRONTEND_URL,"https://jharkhand-tourism-frontend.vercel.app","http://localhost:3000"].filter(Boolean);
+app.use(cors({origin:(origin,cb)=>{try{cb(null,!origin||allowedOrigins.includes(origin)||/\.vercel\.app$/.test(new URL(origin).hostname));}catch{cb(null,false);}},credentials:true}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
@@ -37,6 +33,7 @@ const limiter = rateLimit({
 });
 app.use("/api/", limiter);
 
+app.use("/api",async(req,res,next)=>{try{await connectDb();next();}catch(err){res.status(503).json({success:false,message:"Database connection unavailable"});}});
 // Routes
 app.use("/api/destinations", require("./routes/destinations"));
 app.use("/api/site-settings", require("./routes/siteSettings"));
@@ -52,6 +49,7 @@ app.use("/api/vendor", require("./routes/vendor"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/reviews", require("./routes/reviews"));
 
+app.get("/",(req,res)=>res.json({success:true,message:"Jharkhand Tourism API"}));
 // Health check
 app.get("/api/health", (req, res) => {
 	res.json({ status: "OK", message: "Jharkhand Tourism API is running" });
@@ -75,22 +73,14 @@ app.use((req, res) => {
 	});
 });
 
-// MongoDB Connection
-mongoose
-	.connect(process.env.MONGODB_URI)
-	.then(() => {
-		console.log("✅ MongoDB Connected Successfully");
-	})
-	.catch((err) => {
-		console.error("❌ MongoDB Connection Error:", err.message);
-		process.exit(1);
-	});
-
-// Start Server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-	console.log(`🚀 Server running on port ${PORT}`);
-	console.log(`📍 Environment: ${process.env.NODE_ENV}`);
-});
-
+let dbPromise;
+async function connectDb(){
+ if(mongoose.connection.readyState===1)return;
+ if(!dbPromise)dbPromise=mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
+ await dbPromise;
+}
+if(!process.env.VERCEL){
+ const PORT=process.env.PORT||5000;
+ connectDb().then(()=>app.listen(PORT,()=>console.log(`Server running on port ${PORT}`))).catch(err=>{console.error(err.message);process.exit(1);});
+}
 module.exports = app;
