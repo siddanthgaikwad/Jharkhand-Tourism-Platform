@@ -2,6 +2,11 @@
 
 Welcome to the Jharkhand Tourism Platform! This project is a full-stack MERN (MongoDB, Express, React, Node.js) application designed to promote and manage tourism in Jharkhand. 
 
+## Live Demo
+- Frontend: https://jharkhand-tourism-frontend-seven.vercel.app
+- Backend API: https://jharkhand-tourism-backend.vercel.app/api/health
+- Deployed free on Vercel with MongoDB Atlas. Seeded with 12 destinations, handicrafts, homestays and events.
+
 ## Project Structure
 
 The repository is divided into two main parts:
