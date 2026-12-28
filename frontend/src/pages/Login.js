@@ -205,9 +205,7 @@ const Login = () => {
 
 						<div className="mt-6 pt-6 border-t border-gray-200">
 							<p className="text-xs text-gray-500 text-center">
-								After login you are sent to the correct dashboard for your account (tourist, vendor,
-								or admin). The API must be running (e.g.{" "}
-								<code className="text-gray-700">http://localhost:5000</code>).
+								After login you are sent to the correct dashboard for your account (tourist, vendor, or admin).
 							</p>
 						</div>
 					</div>
