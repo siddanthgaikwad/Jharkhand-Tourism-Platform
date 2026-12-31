@@ -330,6 +330,15 @@ const VendorDashboard = () => {
     if (orderFilter === 'all') return orders;
     return orders.filter((o) => o.status === orderFilter);
   }, [orders, orderFilter]);
+  const exportOrdersCsv = () => {
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['Order ID','Customer','Product','Qty','Amount','Date','Status'],
+      ...filteredOrders.map((o) => [o.orderId || o.id || '', o.customerName || o.customer?.name || '', o.productName || o.items?.[0]?.name || '', o.quantity || o.items?.[0]?.quantity || '', o.totalAmount ?? o.amount ?? '', o.createdAt || o.date || '', o.status || ''])];
+    const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `vendor-orders-${orderFilter}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const listingMode = useMemo(
     () => categoryToListingMode(newProduct.listingCategory),
@@ -678,8 +687,8 @@ const VendorDashboard = () => {
     }
   };
 
-  const StatCard = ({ icon: Icon, title, value, color, subtitle, trend }) => (
-    <div className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+  const StatCard = ({ icon: Icon, title, value, color, subtitle, trend, onClick }) => (
+    <button type="button" onClick={onClick} aria-label={`View ${title}`} className="text-left w-full cursor-pointer bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
       <div className="flex items-center justify-between mb-4">
         <div className={`${color} p-4 rounded-xl`}>
           <Icon className="text-white text-2xl" />
@@ -694,7 +703,7 @@ const VendorDashboard = () => {
       <p className="text-gray-600 text-sm mb-1">{title}</p>
       <h3 className="text-3xl font-bold text-gray-900 mb-1">{value}</h3>
       {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
-    </div>
+    </button>
   );
 
   const joinDateLabel =
@@ -770,28 +779,28 @@ const VendorDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
             icon={FaBox}
-            title="Total Products"
+            title="Total Products" onClick={() => setActiveTab('products')}
             value={stats.totalProducts}
             color="bg-blue-500"
             subtitle={`${stats.activeProducts} active`}
           />
           <StatCard
             icon={FaShoppingCart}
-            title="Total Orders"
+            title="Total Orders" onClick={() => { setOrderFilter('all'); setActiveTab('orders'); }}
             value={stats.totalOrders}
             color="bg-purple-500"
             subtitle={`${stats.pendingOrders} pending`}
           />
           <StatCard
             icon={FaRupeeSign}
-            title="Monthly Revenue"
+            title="Monthly Revenue" onClick={() => setActiveTab('revenue')}
             value={`₹${stats.monthlyRevenue.toLocaleString()}`}
             color="bg-green-500"
             subtitle="This calendar month"
           />
           <StatCard
             icon={FaStar}
-            title="Average Rating"
+            title="Average Rating" onClick={() => setActiveTab('products')}
             value={stats.averageRating}
             color="bg-yellow-500"
             subtitle="Across your listings"
@@ -1885,7 +1894,7 @@ const VendorDashboard = () => {
                       <option value="delivered">Delivered</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
-                    <button className="btn btn-outline text-sm flex items-center">
+                    <button type="button" onClick={exportOrdersCsv} className="btn btn-outline text-sm flex items-center">
                       <FaDownload className="mr-2" />
                       Export
                     </button>

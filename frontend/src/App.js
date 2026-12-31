@@ -20,6 +20,7 @@ import VendorDashboard from "./pages/VendorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import InfoPage from "./pages/InfoPage";
 
 function Layout({ children }) {
 	const location = useLocation();
@@ -67,6 +68,10 @@ function App() {
 					{/* Auth Routes */}
 					<Route path="/login" element={<Login />} />
 					<Route path="/signup" element={<Signup />} />
+					<Route path="/privacy" element={<InfoPage />} />
+					<Route path="/terms" element={<InfoPage />} />
+					<Route path="/sitemap" element={<InfoPage />} />
+					<Route path="*" element={<InfoPage />} />
 				</Routes>
 			</Layout>
 		</Router>

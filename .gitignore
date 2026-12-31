@@ -2,14 +2,22 @@
 node_modules/
 npm-debug.log
 yarn-error.log
+*.log
 
-# Environment variables
+# Environment variables (keep only the .env.example templates)
 .env
-.env.local
+.env.*
+!.env.example
+!**/.env.example
 
 # MacOS
 .DS_Store
 
-# Build output
+# Build output / tooling
 frontend/build/
 backend/dist/
+coverage/
+.vercel/
+# User-uploaded images (already-tracked files need a deliberate decision; see audit)
+backend/uploads/*
+!backend/uploads/.gitkeep

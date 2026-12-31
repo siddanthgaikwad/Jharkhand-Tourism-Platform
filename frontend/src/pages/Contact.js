@@ -3,9 +3,6 @@ import {
 	FaPhone,
 	FaEnvelope,
 	FaMapMarkerAlt,
-	FaFacebookF,
-	FaTwitter,
-	FaInstagram,
 	FaSpinner,
 } from "react-icons/fa";
 import { apiFetch } from "../services/api";
@@ -302,41 +299,9 @@ const Contact = () => {
 									</div>
 								</div>
 							</div>
-
-							<div className="card p-8">
-								<h3 className="text-2xl font-display font-bold mb-6">
-									Follow Us
-								</h3>
-								<div className="flex space-x-4">
-									<a
-										href="https://facebook.com"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="bg-blue-600 text-white p-4 rounded-full hover:bg-blue-700 transition-colors"
-									>
-										<FaFacebookF className="text-xl" />
-									</a>
-									<a
-										href="https://twitter.com"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="bg-sky-500 text-white p-4 rounded-full hover:bg-sky-600 transition-colors"
-									>
-										<FaTwitter className="text-xl" />
-									</a>
-									<a
-										href="https://instagram.com"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="bg-gradient-to-br from-purple-600 to-pink-600 text-white p-4 rounded-full hover:from-purple-700 hover:to-pink-700 transition-colors"
-									>
-										<FaInstagram className="text-xl" />
-									</a>
-								</div>
-							</div>
 						</div>
 					</div>
-				</div>
+					</div>
 			</section>
 
 			{/* Map Section */}

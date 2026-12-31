@@ -352,7 +352,8 @@ const TouristDashboard = () => {
     }
   };
 
-  const StatCard = ({ icon: Icon, title, value, color, subtitle }) => (
+  const StatCard = ({ icon: Icon, title, value, color, subtitle, onClick }) => (
+    <button type="button" onClick={onClick} className="text-left w-full cursor-pointer" aria-label={`View ${title}`}>
     <div className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
       <div className="flex items-center justify-between">
         <div>
@@ -365,6 +366,7 @@ const TouristDashboard = () => {
         </div>
       </div>
     </div>
+    </button>
   );
 
   return (
@@ -476,25 +478,25 @@ const TouristDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
             icon={FaHeart}
-            title="Saved Destinations"
+            title="Saved Destinations" onClick={() => setActiveTab('saved')}
             value={stats.savedDestinations}
             color="bg-red-500"
           />
           <StatCard
             icon={FaClipboardList}
-            title="My trip plans"
+            title="My trip plans" onClick={() => setActiveTab('itineraries')}
             value={stats.tripPlans}
             color="bg-green-500"
           />
           <StatCard
             icon={FaShoppingCart}
-            title="Orders placed"
+            title="Orders placed" onClick={() => setActiveTab('bookings')}
             value={stats.ordersCount}
             color="bg-yellow-500"
           />
           <StatCard
             icon={FaShoppingBag}
-            title="Total Spent"
+            title="Total Spent" onClick={() => setActiveTab('bookings')}
             value={`₹${ordersTotalSpent.toLocaleString()}`}
             color="bg-purple-500"
           />

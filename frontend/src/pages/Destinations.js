@@ -51,7 +51,8 @@ function mapDestination(d) {
 const Destinations = () => {
 	const location = useLocation();
 	const navigate = useNavigate();
-	const [searchTerm, setSearchTerm] = useState("");
+	const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get("search") || "");
+	useEffect(() => { setSearchTerm(new URLSearchParams(location.search).get("search") || ""); }, [location.search]);
 	const [selectedCategory, setSelectedCategory] = useState("all");
 	const [destinations, setDestinations] = useState([]);
 	const [loading, setLoading] = useState(true);

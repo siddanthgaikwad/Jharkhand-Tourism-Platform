@@ -1,10 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-	FaFacebookF,
-	FaTwitter,
-	FaInstagram,
-	FaYoutube,
 	FaMountain,
 	FaPhone,
 	FaEnvelope,
@@ -34,40 +30,6 @@ const Footer = () => {
 							hidden gems of Jharkhand. Your AI-powered guide to
 							authentic experiences.
 						</p>
-						<div className="flex space-x-3">
-							<a
-								href="https://facebook.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="bg-gray-800 p-2 rounded-full hover:bg-primary-600 transition-colors"
-							>
-								<FaFacebookF />
-							</a>
-							<a
-								href="https://twitter.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="bg-gray-800 p-2 rounded-full hover:bg-primary-600 transition-colors"
-							>
-								<FaTwitter />
-							</a>
-							<a
-								href="https://instagram.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="bg-gray-800 p-2 rounded-full hover:bg-primary-600 transition-colors"
-							>
-								<FaInstagram />
-							</a>
-							<a
-								href="https://youtube.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="bg-gray-800 p-2 rounded-full hover:bg-primary-600 transition-colors"
-							>
-								<FaYoutube />
-							</a>
-						</div>
 					</div>
 
 					{/* Quick Links */}
@@ -125,21 +87,11 @@ const Footer = () => {
 							Popular Destinations
 						</h4>
 						<ul className="space-y-2">
-							<li className="hover:text-primary-500 transition-colors cursor-pointer">
-								Netarhat
-							</li>
-							<li className="hover:text-primary-500 transition-colors cursor-pointer">
-								Betla National Park
-							</li>
-							<li className="hover:text-primary-500 transition-colors cursor-pointer">
-								Hundru Falls
-							</li>
-							<li className="hover:text-primary-500 transition-colors cursor-pointer">
-								Deoghar Temple
-							</li>
-							<li className="hover:text-primary-500 transition-colors cursor-pointer">
-								Patratu Valley
-							</li>
+							<li><Link to="/destinations?search=Netarhat" className="hover:text-primary-500 transition-colors">Netarhat</Link></li>
+							<li><Link to="/destinations?search=Betla" className="hover:text-primary-500 transition-colors">Betla National Park</Link></li>
+							<li><Link to="/destinations?search=Hundru" className="hover:text-primary-500 transition-colors">Hundru Falls</Link></li>
+							<li><Link to="/destinations?search=Deoghar" className="hover:text-primary-500 transition-colors">Deoghar Temple</Link></li>
+							<li><Link to="/destinations?search=Patratu" className="hover:text-primary-500 transition-colors">Patratu Valley</Link></li>
 						</ul>
 					</div>
 

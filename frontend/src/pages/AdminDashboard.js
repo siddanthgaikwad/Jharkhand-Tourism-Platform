@@ -65,6 +65,10 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [userRoleFilter, setUserRoleFilter] = useState("all");
+  const [feedbackFilter, setFeedbackFilter] = useState("all");
+  const [adminSearch, setAdminSearch] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [viewMode, setViewMode] = useState("grid");
@@ -648,8 +652,8 @@ const AdminDashboard = () => {
     );
   };
 
-  const StatCard = ({ label, value, growth, icon: Icon, gradient, bg }) => (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-lg hover:border-gray-200 transition-all group">
+  const StatCard = ({ label, value, growth, icon: Icon, gradient, bg, onClick }) => (
+    <button type="button" onClick={onClick} aria-label={`View ${label}`} className="text-left w-full cursor-pointer bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-lg hover:border-gray-200 transition-all group">
       <div className="flex items-start justify-between mb-4">
         <div className={`w-12 h-12 rounded-xl ${bg} flex items-center justify-center group-hover:scale-110 transition-transform`}>
           <Icon className={`text-transparent bg-gradient-to-br ${gradient}`} size={22} />
@@ -663,7 +667,7 @@ const AdminDashboard = () => {
       </div>
       <p className="text-gray-500 text-sm font-medium mb-1">{label}</p>
       <p className="text-2xl font-bold text-gray-900">{value}</p>
-    </div>
+    </button>
   );
 
   return (
@@ -852,7 +856,7 @@ const AdminDashboard = () => {
             <div className="flex items-center gap-3">
               <div className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-gray-100 rounded-xl">
                 <FaSearch className="text-gray-400" />
-                <input type="text" placeholder="Search anything..." className="bg-transparent outline-none text-sm text-gray-700 w-64" />
+                <input type="text" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)} onKeyDown={(e) => { if (e.key !== "Enter") return; const q = adminSearch.toLowerCase(); if (q.includes("order") || q.includes("revenue") || q.includes("market")) { setOrderStatusFilter(q.includes("pending") ? "pending" : "all"); setActiveTab("marketplace"); } else if (q.includes("user") || q.includes("vendor") || q.includes("tourist") || q.includes("admin")) { setUserRoleFilter(q.includes("vendor") ? "vendor" : q.includes("tourist") ? "tourist" : q.includes("admin") ? "admin" : "all"); setActiveTab("users"); } else if (q.includes("feedback") || q.includes("review") || q.includes("contact")) setActiveTab("feedback"); else if (q.includes("analytic") || q.includes("visitor") || q.includes("rating")) setActiveTab("analytics"); else if (q.includes("setting")) setActiveTab("settings"); else setActiveTab("destinations"); }} placeholder="Search orders, users, destinations… (Enter)" aria-label="Search dashboard sections" className="bg-transparent outline-none text-sm text-gray-700 w-64" />
               </div>
 
               <div className="relative" ref={notifRef}>
@@ -920,11 +924,11 @@ const AdminDashboard = () => {
                 <>
                   {/* KPI Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    <StatCard label="Total Visitors" value={(stats?.totalVisitors || 0).toLocaleString()} growth={stats?.visitorGrowth} icon={FaUsers} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
-                    <StatCard label="Active Destinations" value={stats?.activeDestinations || 0} icon={FaMapMarkedAlt} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
-                    <StatCard label="Total Orders" value={(stats?.totalOrders || 0).toLocaleString()} growth={stats?.revenueGrowth} icon={FaShoppingBag} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
+                    <StatCard onClick={() => setActiveTab("analytics")} label="Total Visitors" value={(stats?.totalVisitors || 0).toLocaleString()} growth={stats?.visitorGrowth} icon={FaUsers} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
+                    <StatCard onClick={() => setActiveTab("destinations")} label="Active Destinations" value={stats?.activeDestinations || 0} icon={FaMapMarkedAlt} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
+                    <StatCard onClick={() => { setOrderStatusFilter("all"); setActiveTab("marketplace"); }} label="Total Orders" value={(stats?.totalOrders || 0).toLocaleString()} growth={stats?.revenueGrowth} icon={FaShoppingBag} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
                     <StatCard
-                      label="Avg. Rating"
+                      onClick={() => setActiveTab("feedback")} label="Avg. Rating"
                       value={avgRatingDisplay(stats)}
                       icon={FaStar}
                       gradient="from-amber-500 to-orange-600"
@@ -934,22 +938,22 @@ const AdminDashboard = () => {
 
                   {/* Secondary Stats */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    <button type="button" onClick={() => { setUserRoleFilter("all"); setActiveTab("users"); }} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center cursor-pointer hover:shadow-md">
                       <p className="text-2xl font-bold text-gray-900">{stats?.totalUsers || 0}</p>
                       <p className="text-xs text-gray-500 mt-1">Total Users</p>
-                    </div>
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    </button>
+                    <button type="button" onClick={() => { setUserRoleFilter("vendor"); setActiveTab("users"); }} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center cursor-pointer hover:shadow-md">
                       <p className="text-2xl font-bold text-gray-900">{stats?.vendorCount || 0}</p>
                       <p className="text-xs text-gray-500 mt-1">Vendors</p>
-                    </div>
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    </button>
+                    <button type="button" onClick={() => { setOrderStatusFilter("pending"); setActiveTab("marketplace"); }} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center cursor-pointer hover:shadow-md">
                       <p className="text-2xl font-bold text-gray-900">{stats?.pendingOrders || 0}</p>
                       <p className="text-xs text-gray-500 mt-1">Pending Orders</p>
-                    </div>
-                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    </button>
+                    <button type="button" onClick={() => { setOrderStatusFilter("all"); setActiveTab("marketplace"); }} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center cursor-pointer hover:shadow-md">
                       <p className="text-2xl font-bold text-emerald-600">₹{((stats?.totalRevenue || 0) / 1000).toFixed(1)}k</p>
                       <p className="text-xs text-gray-500 mt-1">Total Revenue</p>
-                    </div>
+                    </button>
                   </div>
 
                   {/* Charts Row */}
@@ -1942,9 +1946,9 @@ const AdminDashboard = () => {
           {activeTab === "marketplace" && (
             <div className="space-y-6 animate-fade-in-up">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <StatCard label="Total Revenue" value={`₹${(stats?.totalRevenue || 0).toLocaleString()}`} growth={stats?.revenueGrowth} icon={FaWallet} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
-                <StatCard label="Total Orders" value={(stats?.totalOrders || 0).toLocaleString()} growth={stats?.revenueGrowth} icon={FaShoppingBag} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
-                <StatCard label="Pending Orders" value={stats?.pendingOrders || 0} icon={FaClock} gradient="from-amber-500 to-orange-600" bg="bg-amber-50" />
+                <StatCard onClick={() => { setOrderStatusFilter("all"); setActiveTab("marketplace"); }} label="Total Revenue" value={`₹${(stats?.totalRevenue || 0).toLocaleString()}`} growth={stats?.revenueGrowth} icon={FaWallet} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
+                <StatCard onClick={() => { setOrderStatusFilter("all"); setActiveTab("marketplace"); }} label="Total Orders" value={(stats?.totalOrders || 0).toLocaleString()} growth={stats?.revenueGrowth} icon={FaShoppingBag} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
+                <StatCard onClick={() => { setOrderStatusFilter("pending"); setActiveTab("marketplace"); }} label="Pending Orders" value={stats?.pendingOrders || 0} icon={FaClock} gradient="from-amber-500 to-orange-600" bg="bg-amber-50" />
               </div>
 
               {/* Orders Table */}
@@ -1952,7 +1956,7 @@ const AdminDashboard = () => {
                 <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                   <div>
                     <h3 className="font-bold text-gray-900">All Orders</h3>
-                    <p className="text-sm text-gray-500">{orders.length} orders</p>
+                    <p className="text-sm text-gray-500">{orders.filter((o) => orderStatusFilter === "all" || o.status === orderStatusFilter).length} orders{orderStatusFilter !== "all" ? ` (${orderStatusFilter})` : ""} {orderStatusFilter !== "all" && <button type="button" className="text-orange-600 underline ml-1" onClick={() => setOrderStatusFilter("all")}>Show all</button>}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400">Filter:</span>
@@ -1985,7 +1989,7 @@ const AdminDashboard = () => {
                           </td>
                         </tr>
                       ) : (
-                        orders.map((order) => (
+                        orders.filter((o) => orderStatusFilter === "all" || o.status === orderStatusFilter).map((order) => (
                           <tr key={order._id} className="hover:bg-gray-50/50 transition-colors">
                             <td className="px-6 py-4"><span className="font-mono text-sm font-semibold text-gray-900">{order.orderNumber}</span></td>
                             <td className="px-6 py-4">
@@ -2022,16 +2026,16 @@ const AdminDashboard = () => {
           {activeTab === "users" && (
             <div className="space-y-6 animate-fade-in-up">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-                <StatCard label="Total Users" value={(stats?.totalUsers || 0).toLocaleString()} icon={FaUsers} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
-                <StatCard label="Vendors" value={stats?.vendorCount || 0} icon={FaShoppingBag} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
-                <StatCard label="Tourists" value={stats?.touristCount || 0} icon={FaMap} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
-                <StatCard label="Admins" value={users.filter((u) => u.role === "admin").length} icon={FaUser} gradient="from-red-500 to-rose-600" bg="bg-red-50" />
+                <StatCard onClick={() => { setUserRoleFilter("all"); setActiveTab("users"); }} label="Total Users" value={(stats?.totalUsers || 0).toLocaleString()} icon={FaUsers} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
+                <StatCard onClick={() => { setUserRoleFilter("vendor"); setActiveTab("users"); }} label="Vendors" value={stats?.vendorCount || 0} icon={FaShoppingBag} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
+                <StatCard onClick={() => { setUserRoleFilter("tourist"); setActiveTab("users"); }} label="Tourists" value={stats?.touristCount || 0} icon={FaMap} gradient="from-emerald-500 to-teal-600" bg="bg-emerald-50" />
+                <StatCard onClick={() => { setUserRoleFilter("admin"); setActiveTab("users"); }} label="Admins" value={users.filter((u) => u.role === "admin").length} icon={FaUser} gradient="from-red-500 to-rose-600" bg="bg-red-50" />
               </div>
 
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100">
                   <h3 className="font-bold text-gray-900">All Users</h3>
-                  <p className="text-sm text-gray-500">{users.length} registered users</p>
+                  <p className="text-sm text-gray-500">{users.filter((u) => userRoleFilter === "all" || u.role === userRoleFilter).length} registered users{userRoleFilter !== "all" ? ` (${userRoleFilter})` : ""} {userRoleFilter !== "all" && <button type="button" className="text-orange-600 underline ml-1" onClick={() => setUserRoleFilter("all")}>Show all</button>}</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -2056,7 +2060,7 @@ const AdminDashboard = () => {
                           </td>
                         </tr>
                       ) : (
-                        users.map((user) => (
+                        users.filter((u) => userRoleFilter === "all" || u.role === userRoleFilter).map((user) => (
                           <tr key={user._id} className="hover:bg-gray-50/50 transition-colors">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
@@ -2166,13 +2170,13 @@ const AdminDashboard = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <StatCard label="Contact messages" value={contactMessages.length} icon={FaEnvelope} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
-                <StatCard label="Platform feedback" value={feedback.length} icon={FaComments} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
-                <StatCard label="Negative feedback" value={feedback.filter((f) => f.sentimentLabel === "negative").length} icon={FaExclamationTriangle} gradient="from-red-500 to-rose-600" bg="bg-red-50" />
+                <StatCard onClick={() => { setFeedbackFilter("contact"); document.getElementById("contact-submissions")?.scrollIntoView({ behavior: "smooth" }); }} label="Contact messages" value={contactMessages.length} icon={FaEnvelope} gradient="from-blue-500 to-indigo-600" bg="bg-blue-50" />
+                <StatCard onClick={() => setFeedbackFilter("all")} label="Platform feedback" value={feedback.length} icon={FaComments} gradient="from-purple-500 to-pink-600" bg="bg-purple-50" />
+                <StatCard onClick={() => setFeedbackFilter("negative")} label="Negative feedback" value={feedback.filter((f) => f.sentimentLabel === "negative").length} icon={FaExclamationTriangle} gradient="from-red-500 to-rose-600" bg="bg-red-50" />
               </div>
 
               <div>
-                <h3 className="text-base font-bold text-gray-900 mb-3">Contact form submissions</h3>
+                <h3 id="contact-submissions" className="text-base font-bold text-gray-900 mb-3">Contact form submissions</h3>
                 <div className="space-y-4">
                   {contactMessages.length === 0 ? (
                     <div className="bg-white rounded-2xl p-10 shadow-sm border border-gray-100 text-center text-gray-500 text-sm">
@@ -2230,7 +2234,7 @@ const AdminDashboard = () => {
                     No platform feedback entries yet.
                   </div>
                 ) : (
-                  feedback.map((fb) => (
+                  feedback.filter((fb) => feedbackFilter === "all" || feedbackFilter === "contact" || fb.sentimentLabel === feedbackFilter).map((fb) => (
                     <div key={fb._id} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all">
                       <div className="flex items-start justify-between mb-3">
                         <div>

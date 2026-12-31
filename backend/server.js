@@ -18,8 +18,9 @@ app.use("/uploads", express.static(uploadsDir));
 
 // Middleware
 app.use(helmet());
-const allowedOrigins=[process.env.FRONTEND_URL,"https://jharkhand-tourism-frontend.vercel.app","http://localhost:3000"].filter(Boolean);
-app.use(cors({origin:(origin,cb)=>{try{cb(null,!origin||allowedOrigins.includes(origin)||/\.vercel\.app$/.test(new URL(origin).hostname));}catch{cb(null,false);}},credentials:true}));
+// FRONTEND_URL may be a comma-separated allowlist for extra origins.
+const allowedOrigins=[...(process.env.FRONTEND_URL||"").split(",").map((s)=>s.trim()),"https://jharkhandgo.vercel.app","http://localhost:3000"].filter(Boolean);
+app.use(cors({origin:(origin,cb)=>cb(null,!origin||allowedOrigins.includes(origin)),credentials:true}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
@@ -33,6 +34,8 @@ const limiter = rateLimit({
 });
 app.use("/api/", limiter);
 
+app.get("/",(req,res)=>res.json({success:true,message:"Jharkhand Tourism API"}));
+app.get("/api/health",(req,res)=>res.json({status:"OK",message:"Jharkhand Tourism API is running",db:mongoose.connection.readyState===1?"connected":"not-connected"}));
 app.use("/api",async(req,res,next)=>{try{await connectDb();next();}catch(err){res.status(503).json({success:false,message:"Database connection unavailable"});}});
 // Routes
 app.use("/api/destinations", require("./routes/destinations"));
@@ -49,18 +52,12 @@ app.use("/api/vendor", require("./routes/vendor"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/reviews", require("./routes/reviews"));
 
-app.get("/",(req,res)=>res.json({success:true,message:"Jharkhand Tourism API"}));
-// Health check
-app.get("/api/health", (req, res) => {
-	res.json({ status: "OK", message: "Jharkhand Tourism API is running" });
-});
-
 // Error handling middleware
 app.use((err, req, res, next) => {
 	console.error(err.stack);
 	res.status(err.status || 500).json({
 		success: false,
-		message: err.message || "Internal Server Error",
+		message: process.env.NODE_ENV === "production" && (err.status || 500) >= 500 ? "Internal Server Error" : err.message || "Internal Server Error",
 		...(process.env.NODE_ENV === "development" && { stack: err.stack }),
 	});
 });
@@ -76,11 +73,14 @@ app.use((req, res) => {
 let dbPromise;
 async function connectDb(){
  if(mongoose.connection.readyState===1)return;
- if(!dbPromise)dbPromise=mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
+ if(!process.env.MONGODB_URI)throw new Error("MONGODB_URI is not configured");
+ if(!dbPromise)dbPromise=mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000}).catch((err)=>{dbPromise=undefined;throw err;});
  await dbPromise;
 }
 if(!process.env.VERCEL){
  const PORT=process.env.PORT||5000;
- connectDb().then(()=>app.listen(PORT,()=>console.log(`Server running on port ${PORT}`))).catch(err=>{console.error(err.message);process.exit(1);});
+ if(!process.env.JWT_SECRET)console.warn("Warning: JWT_SECRET is not set; auth routes will fail until it is configured.");
+ app.listen(PORT,()=>console.log(`Server running on port ${PORT}`));
+ connectDb().catch(err=>console.error(`Database connection failed: ${err.message}`));
 }
 module.exports = app;
